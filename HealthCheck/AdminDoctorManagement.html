@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HealthCheck Admin - Doctor Management</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Arial', sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* LEFT DASHBOARD */
+    .LeftDashboard {
+      width: 20%;
+      height: 100vh;
+      background-color: #272727;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* LOGO SECTION */
+    .Logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      margin-bottom: 40px;
+      width: 100%;
+    }
+
+    .Logo img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+    }
+
+    .Logo h1 {
+      font-size: 35px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    /* DASHBOARD MENU */
+    .DashboardControls {
+      margin-top: 5px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: calc(100% - 120px);
+      overflow: hidden;
+    }
+
+    .MainButtons {
+      flex-grow: 1;
+      overflow: hidden;
+    }
+
+    .LowerButtons {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid #444;
+      width: 100%;
+    }
+
+    .DashboardControls button {
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 5px;
+      background-color: #272727;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      text-align: left;
+      padding-left: 20px;
+      transition: background 0.3s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .DashboardControls button:hover {
+      background-color: #00aaff !important;
+      color: white;
+    }
+
+    .DashboardControls button.active {
+      background-color: #00aaff;
+      color: white;
+    }
+
+    .button-icon {
+      margin-right: 10px;
+      font-size: 20px;
+    }
+
+    /* WELCOME BANNER */
+    .WelcomeBanner {
+      background: linear-gradient(135deg, #00aaff 0%, #0066ff 100%);
+      padding: 20px;
+      color: white;
+      box-shadow: 0 5px 15px rgba(0, 106, 255, 0.2);
+    }
+
+    .WelcomeBanner h1 {
+      font-size: 42px;
+      line-height: 1.2;
+      margin-left: 10px;
+    }
+
+    /* RIGHT CONTENT */
+    .RightContent {
+      width: 80%;
+      height: 100vh;
+      background-color: #f5f7fa;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Management Container */
+    .ManagementContainer {
+      padding: 20px;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .ManagementHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .ManagementHeader h2 {
+      font-size: 28px;
+      color: #333;
+    }
+
+    .AddButton {
+      padding: 8px 16px;
+      border: 1px solid #0066ff;
+      background-color: #0066ff;
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .AddButton:hover {
+      background-color: #0052cc;
+    }
+
+    .SearchBar {
+      margin-bottom: 20px;
+    }
+
+    .SearchBar input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    .ManagementTable {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .ManagementTable th,
+    .ManagementTable td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    .ManagementTable th {
+      background-color: #f8f9fa;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .ManagementTable tr:hover {
+      background-color: #f8f9fa;
+    }
+
+    .ActionButtons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ActionButtons button {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s;
+    }
+
+    .ViewButton {
+      background-color: #0066ff;
+      color: white;
+    }
+
+    .EditButton {
+      background-color: #f59e0b;
+      color: white;
+    }
+
+    .DeleteButton {
+      background-color: #c53030;
+      color: white;
+    }
+
+    .ActionButtons button:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+
+    /* Modal */
+    .Modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ModalContent {
+      background-color: white;
+      border-radius: 8px;
+      width: 80%;
+      max-width: 700px;
+      max-height: 80%;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .ModalHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .ModalHeader h3 {
+      font-size: 24px;
+      color: #333;
+    }
+
+    .CloseButton {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #777;
+    }
+
+    .FormGroup {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 15px;
+    }
+
+    .FormGroup label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    .FormGroup input,
+    .FormGroup select,
+    .FormGroup textarea {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    .FormGroup textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .FormRow {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .ModalActions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .ModalActions button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .CancelButton {
+      background-color: #f1f1f1;
+      color: #333;
+    }
+
+    .SaveButton {
+      background-color: #0066ff;
+      color: white;
+    }
+
+    .DoctorInfo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .InfoItem {
+      margin-bottom: 10px;
+    }
+
+    .InfoItem label {
+      font-weight: 600;
+      color: #555;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .InfoItem span {
+      color: #333;
+    }
+
+    .PasswordToggle {
+      position: relative;
+    }
+
+    .PasswordToggle input {
+      padding-right: 40px;
+    }
+
+    .PasswordToggle button {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- LEFT SIDEBAR -->
+  <div class="LeftDashboard">
+    <div class="Logo">
+      <img src="assets/Logo-Notitle.png" alt="Logo">
+      <h1>HealthCheck</h1>
+    </div>
+
+    <div class="DashboardControls">
+      <div class="MainButtons">
+        <button class="nav-btn" data-page="overview"><span class="button-icon">📊</span> Overview</button>
+        <button class="nav-btn" data-page="patients"><span class="button-icon">👥</span> Patients</button>
+        <button class="nav-btn active" data-page="doctors"><span class="button-icon">👨‍⚕️</span> Doctors</button>
+
+      </div>
+
+      <div class="LowerButtons">
+        <button class="nav-btn" data-page="logout"><span class="button-icon">🚪</span> Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT CONTENT -->
+  <div class="RightContent">
+    <div class="WelcomeBanner">
+      <h1>Admin Dashboard<br>Doctor Management</h1>
+    </div>
+
+    <div class="ManagementContainer">
+      <div class="ManagementHeader">
+        <h2>Manage Doctors</h2>
+        <button class="AddButton" onclick="openAddModal()">+ Add Doctor</button>
+      </div>
+
+      <div class="SearchBar">
+        <input type="text" placeholder="Search doctors..." id="doctorSearch" onkeyup="searchTable()">
+      </div>
+
+      <table class="ManagementTable" id="doctorTable">
+        <thead>
+          <tr>
+            <th>Doctor ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Specialization</th>
+            <th>License No.</th>
+            <th>Experience</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="doctorTableBody">
+          <tr data-index="0">
+            <td>DOC-2024-001</td>
+            <td>Dr. Mike Wazowski</td>
+            <td>dr.mike@healthcheck.com</td>
+            <td>General Physician</td>
+            <td>MD-2020-12345</td>
+            <td>8 years</td>
+            <td class="ActionButtons">
+              <button class="ViewButton" onclick="viewDoctor(0)">View</button>
+              <button class="EditButton" onclick="editDoctor(0)">Edit</button>
+              <button class="DeleteButton" onclick="deleteDoctor(0)">Delete</button>
+            </td>
+          </tr>
+          <tr data-index="1">
+            <td>DOC-2024-002</td>
+            <td>Dr. John Doe</td>
+            <td>john.doe@healthcheck.com</td>
+            <td>General Physician</td>
+            <td>MD-2018-54321</td>
+            <td>5 years</td>
+            <td class="ActionButtons">
+              <button class="ViewButton" onclick="viewDoctor(1)">View</button>
+              <button class="EditButton" onclick="editDoctor(1)">Edit</button>
+              <button class="DeleteButton" onclick="deleteDoctor(1)">Delete</button>
+            </td>
+          </tr>
+          <tr data-index="2">
+            <td>DOC-2024-003</td>
+            <td>Dr. Steve Wonder</td>
+            <td>steve.wonder@healthcheck.com</td>
+            <td>Pediatrics</td>
+            <td>MD-2019-67890</td>
+            <td>6 years</td>
+            <td class="ActionButtons">
+              <button class="ViewButton" onclick="viewDoctor(2)">View</button>
+              <button class="EditButton" onclick="editDoctor(2)">Edit</button>
+              <button class="DeleteButton" onclick="deleteDoctor(2)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT DOCTOR MODAL -->
+  <div id="doctorModal" class="Modal">
+    <div class="ModalContent">
+      <div class="ModalHeader">
+        <h3 id="modalTitle">Add Doctor</h3>
+        <button class="CloseButton" onclick="closeModal()">&times;</button>
+      </div>
+
+      <form id="doctorForm" onsubmit="saveDoctor(event)">
+        <div class="FormRow">
+          <div class="FormGroup">
+            <label>First Name</label>
+            <input type="text" id="firstName" required>
+          </div>
+          <div class="FormGroup">
+            <label>Last Name</label>
+            <input type="text" id="lastName" required>
+          </div>
+        </div>
+
+        <div class="FormRow">
+          <div class="FormGroup">
+            <label>Email</label>
+            <input type="email" id="email" required>
+          </div>
+          <div class="FormGroup">
+            <label>Phone</label>
+            <input type="tel" id="phone" required>
+          </div>
+        </div>
+
+        <div class="FormRow">
+          <div class="FormGroup">
+            <label>License Number</label>
+            <input type="text" id="license" required>
+          </div>
+          <div class="FormGroup">
+            <label>Years of Experience</label>
+            <input type="number" id="experience" required min="0">
+          </div>
+        </div>
+
+        <div class="FormGroup">
+          <label>Specialization</label>
+          <select id="specialization" required>
+            <option value="">Select Specialization</option>
+            <option value="General Physician">General Physician</option>
+            <option value="Pediatrics">Pediatrics</option>
+            <option value="Dermatology">Dermatology</option>
+            <option value="OB-Gyne">OB-Gyne</option>
+            <option value="Family Medicine">Family Medicine</option>
+            <option value="Psychology">Psychology</option>
+            <option value="Lifestyle Medicine">Lifestyle Medicine</option>
+          </select>
+        </div>
+
+        <div class="FormGroup">
+          <label>Professional Description</label>
+          <textarea id="description" placeholder="Enter professional background and expertise..."></textarea>
+        </div>
+
+        <div class="FormGroup PasswordToggle">
+          <label>Password</label>
+          <input type="password" id="password" required minlength="8">
+          <button type="button" onclick="togglePassword()">Show</button>
+        </div>
+
+        <div class="FormGroup PasswordToggle">
+          <label>Confirm Password</label>
+          <input type="password" id="confirmPassword" required minlength="8">
+          <button type="button" onclick="toggleConfirmPassword()">Show</button>
+        </div>
+
+        <div class="ModalActions">
+          <button type="button" class="CancelButton" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="SaveButton">Save Doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW DOCTOR MODAL -->
+  <div id="viewModal" class="Modal">
+    <div class="ModalContent">
+      <div class="ModalHeader">
+        <h3>Doctor Details</h3>
+        <button class="CloseButton" onclick="closeViewModal()">&times;</button>
+      </div>
+
+      <div class="DoctorInfo">
+        <div class="InfoItem">
+          <label>Doctor ID</label>
+          <span id="viewDoctorId">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>Doctor Name</label>
+          <span id="viewDoctorName">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>Email</label>
+          <span id="viewEmail">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>Phone</label>
+          <span id="viewPhone">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>Specialization</label>
+          <span id="viewSpecialization">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>License Number</label>
+          <span id="viewLicense">-</span>
+        </div>
+        <div class="InfoItem">
+          <label>Experience</label>
+          <span id="viewExperience">-</span>
+        </div>
+      </div>
+
+      <div class="FormGroup">
+        <label>Professional Description</label>
+        <textarea id="viewDescription" readonly style="background-color: #f9f9f9;"></textarea>
+      </div>
+
+      <div class="ModalActions">
+        <button class="CancelButton" onclick="closeViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentEditIndex = null;
+    let doctorIdCounter = 4;
+    let doctorData = [
+      {
+        phone: '092131231',
+        description: 'Experienced physician with strong background in Internal Medicine.',
+        password: 'password123'
+      },
+      {
+        phone: '092132234',
+        description: 'Dedicated doctor with expertise in general practice.',
+        password: 'password123'
+      },
+      {
+        phone: '092133345',
+        description: 'Specialized in pediatric care with 6 years experience.',
+        password: 'password123'
+      }
+    ];
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const page = this.getAttribute('data-page');
+
+        if (page === 'logout') {
+          if (confirm('Are you sure you want to log out?')) {
+            alert('Logging out...');
+          }
+          return;
+        }
+
+        alert(`Navigation to ${page} page`);
+      });
+    });
+
+    // Search function
+    function searchTable() {
+      const input = document.getElementById('doctorSearch');
+      const filter = input.value.toUpperCase();
+      const table = document.getElementById('doctorTable');
+      const tr = table.getElementsByTagName('tr');
+
+      for (let i = 1; i < tr.length; i++) {
+        let found = false;
+        const td = tr[i].getElementsByTagName('td');
+
+        for (let j = 0; j < td.length; j++) {
+          if (td[j]) {
+            const txtValue = td[j].textContent || td[j].innerText;
+            if (txtValue.toUpperCase().indexOf(filter) > -1) {
+              found = true;
+              break;
+            }
+          }
+        }
+
+        tr[i].style.display = found ? '' : 'none';
+      }
+    }
+
+    // View Doctor
+    function viewDoctor(index) {
+      const row = document.querySelector(`#doctorTableBody tr[data-index="${index}"]`);
+      if (!row) return;
+
+      const cells = row.cells;
+      document.getElementById('viewDoctorId').textContent = cells[0].textContent;
+      document.getElementById('viewDoctorName').textContent = cells[1].textContent;
+      document.getElementById('viewEmail').textContent = cells[2].textContent;
+      document.getElementById('viewSpecialization').textContent = cells[3].textContent;
+      document.getElementById('viewLicense').textContent = cells[4].textContent;
+      document.getElementById('viewExperience').textContent = cells[5].textContent;
+
+      if (doctorData[index]) {
+        document.getElementById('viewPhone').textContent = doctorData[index].phone;
+        document.getElementById('viewDescription').value = doctorData[index].description;
+      }
+
+      document.getElementById('viewModal').style.display = 'flex';
+    }
+
+    function closeViewModal() {
+      document.getElementById('viewModal').style.display = 'none';
+    }
+
+    // Open Add Modal
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Add Doctor';
+      document.getElementById('doctorForm').reset();
+      currentEditIndex = null;
+      document.getElementById('doctorModal').style.display = 'flex';
+    }
+
+    // Edit Doctor
+    function editDoctor(index) {
+      const row = document.querySelector(`#doctorTableBody tr[data-index="${index}"]`);
+      if (!row) return;
+
+      const cells = row.cells;
+      currentEditIndex = index;
+
+      // Parse name (remove "Dr. " prefix)
+      const fullName = cells[1].textContent.replace('Dr. ', '').split(' ');
+      document.getElementById('firstName').value = fullName[0];
+      document.getElementById('lastName').value = fullName.slice(1).join(' ');
+      document.getElementById('email').value = cells[2].textContent;
+      document.getElementById('specialization').value = cells[3].textContent;
+      document.getElementById('license').value = cells[4].textContent;
+      document.getElementById('experience').value = cells[5].textContent.replace(' years', '');
+
+      if (doctorData[index]) {
+        document.getElementById('phone').value = doctorData[index].phone;
+        document.getElementById('description').value = doctorData[index].description;
+        document.getElementById('password').value = doctorData[index].password;
+        document.getElementById('confirmPassword').value = doctorData[index].password;
+      }
+
+      document.getElementById('modalTitle').textContent = 'Edit Doctor';
+      document.getElementById('doctorModal').style.display = 'flex';
+    }
+
+    // Delete Doctor
+    function deleteDoctor(index) {
+      if (confirm('Are you sure you want to delete this doctor?')) {
+        const row = document.querySelector(`#doctorTableBody tr[data-index="${index}"]`);
+        if (row) {
+          row.remove();
+          doctorData.splice(index, 1);
+          alert('Doctor deleted successfully!');
+          updateRowIndices();
+        }
+      }
+    }
+
+    // Save Doctor
+    function saveDoctor(event) {
+      event.preventDefault();
+
+      const firstName = document.getElementById('firstName').value;
+      const lastName = document.getElementById('lastName').value;
+      const email = document.getElementById('email').value;
+      const phone = document.getElementById('phone').value;
+      const license = document.getElementById('license').value;
+      const experience = document.getElementById('experience').value;
+      const specialization = document.getElementById('specialization').value;
+      const description = document.getElementById('description').value;
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      // Validate passwords match
+      if (password !== confirmPassword) {
+        alert('Passwords do not match!');
+        return;
+      }
+
+      // Validate password length
+      if (password.length < 8) {
+        alert('Password must be at least 8 characters long!');
+        return;
+      }
+
+      const tbody = document.getElementById('doctorTableBody');
+
+      if (currentEditIndex !== null) {
+        // Edit existing doctor
+        const row = document.querySelector(`#doctorTableBody tr[data-index="${currentEditIndex}"]`);
+        if (row) {
+          row.cells[1].textContent = `Dr. ${firstName} ${lastName}`;
+          row.cells[2].textContent = email;
+          row.cells[3].textContent = specialization;
+          row.cells[4].textContent = license;
+          row.cells[5].textContent = `${experience} years`;
+
+          doctorData[currentEditIndex] = {
+            phone: phone,
+            description: description,
+            password: password
+          };
+        }
+        alert('Doctor updated successfully!');
+      } else {
+        // Add new doctor
+        const newRow = tbody.insertRow(0);
+        const newIndex = Date.now();
+        newRow.setAttribute('data-index', newIndex);
+
+        newRow.innerHTML = `
+          <td>DOC-2024-${String(doctorIdCounter).padStart(3, '0')}</td>
+          <td>Dr. ${firstName} ${lastName}</td>
+          <td>${email}</td>
+          <td>${specialization}</td>
+          <td>${license}</td>
+          <td>${experience} years</td>
+          <td class="ActionButtons">
+            <button class="ViewButton" onclick="viewDoctor(${newIndex})">View</button>
+            <button class="EditButton" onclick="editDoctor(${newIndex})">Edit</button>
+            <button class="DeleteButton" onclick="deleteDoctor(${newIndex})">Delete</button>
+          </td>
+        `;
+
+        doctorData.push({
+          phone: phone,
+          description: description,
+          password: password
+        });
+
+        doctorIdCounter++;
+        alert('Doctor added successfully!');
+      }
+
+      closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById('doctorModal').style.display = 'none';
+      currentEditIndex = null;
+    }
+
+    function updateRowIndices() {
+      const rows = document.querySelectorAll('#doctorTableBody tr');
+      rows.forEach((row, index) => {
+        row.setAttribute('data-index', index);
+        const buttons = row.querySelectorAll('.ActionButtons button');
+        buttons[0].setAttribute('onclick', `viewDoctor(${index})`);
+        buttons[1].setAttribute('onclick', `editDoctor(${index})`);
+        buttons[2].setAttribute('onclick', `deleteDoctor(${index})`);
+      });
+    }
+
+    // Toggle password visibility
+    function togglePassword() {
+      const passwordInput = document.getElementById('password');
+      const button = event.target;
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        button.textContent = 'Hide';
+      } else {
+        passwordInput.type = 'password';
+        button.textContent = 'Show';
+      }
+    }
+
+    function toggleConfirmPassword() {
+      const passwordInput = document.getElementById('confirmPassword');
+      const button = event.target;
+
+      if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        button.textContent = 'Hide';
+      } else {
+        passwordInput.type = 'password';
+        button.textContent = 'Show';
+      }
+    }
+
+    // Close modal when clicking outside
+    window.addEventListener('click', function (event) {
+      if (event.target.classList.contains('Modal')) {
+        event.target.style.display = 'none';
+        currentEditIndex = null;
+      }
+    });
+
+    console.log('HealthCheck Doctor Management initialized successfully');
+  </script>
+</body>
+
+</html>
